@@ -186,7 +186,7 @@
    之後接後端時,只要把 decideResult() 換成「問伺服器」即可,畫面不用改。
    ===================================================================== */
 const MAX_DRAWS = 3;
-/* 測試機:大獎三次出一次、不限次數。正式上線前改成 false */
+/* 測試機:不限次數,機率照下面的表。正式上線前改成 false */
 const TEST_MODE = true;
 /* LINE 正式版模式(網址加 &line=1,從 LINE 圖文選單經 LIFF 進來):結果和次數都由伺服器決定,程式在 line.js */
 const LINE = new URLSearchParams(location.search).get("line") === "1";
@@ -202,17 +202,16 @@ const SHOP_ID = (function () {
 })();
 const SHOP = SHOPS[SHOP_ID];
 const SYMBOLS = [
-  { id: "brand",  name: SHOP.name, prize: 1000, weight: 1 },   // 大獎 = 商號圖(取代 7)
-  { id: "star",   name: "星星", prize: 300,  weight: 3  },
-  { id: "coin",   name: "星幣", prize: 100,  weight: 6  },
-  { id: "gem",    name: "寶石", prize: 50,   weight: 8  },
-  { id: "cherry", name: "櫻桃", prize: 30,   weight: 10 },
-  { id: "bell",   name: "鈴鐺", prize: 20,   weight: 12 }
+  { id: "brand",  name: SHOP.name, prize: 1000, weight: 23 },   // 大獎 = 商號圖(取代 7)
+  { id: "star",   name: "星星", prize: 500,  weight: 5  },
+  { id: "coin",   name: "星幣", prize: 300,  weight: 9  },
+  { id: "gem",    name: "寶石", prize: 200,  weight: 12 },
+  { id: "cherry", name: "櫻桃", prize: 100,  weight: 17 },
+  { id: "bell",   name: "鈴鐺", prize: 50,   weight: 20 }
 ];
-const MISS_WEIGHT = 60;
+const MISS_WEIGHT = 14;
 
 function decideResult() {
-  if (TEST_MODE && Math.random() < 1 / 3) return { symbols: [0, 0, 0], prize: SYMBOLS[0].prize, win: true };
   const total = SYMBOLS.reduce((s, x) => s + x.weight, 0) + MISS_WEIGHT;
   let r = Math.random() * total;
   for (let i = 0; i < SYMBOLS.length; i++) {
