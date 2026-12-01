@@ -203,13 +203,13 @@ const SHOP_ID = (function () {
 const SHOP = SHOPS[SHOP_ID];
 const SYMBOLS = [
   { id: "brand",  name: SHOP.name, prize: 1000, weight: 23 },   // 大獎 = 商號圖(取代 7)
-  { id: "star",   name: "星星", prize: 500,  weight: 5  },
+  { id: "star",   name: "星星", prize: 500,  weight: 8  },
   { id: "coin",   name: "星幣", prize: 300,  weight: 9  },
   { id: "gem",    name: "寶石", prize: 200,  weight: 12 },
   { id: "cherry", name: "櫻桃", prize: 100,  weight: 17 },
   { id: "bell",   name: "鈴鐺", prize: 50,   weight: 20 }
 ];
-const MISS_WEIGHT = 14;
+const MISS_WEIGHT = 11;
 
 function decideResult() {
   const total = SYMBOLS.reduce((s, x) => s + x.weight, 0) + MISS_WEIGHT;
