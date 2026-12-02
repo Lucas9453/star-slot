@@ -13,7 +13,7 @@
     --ink: #fff6e0; --wine: #7a0f24;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; margin: 0; }
+  html, body { height: 100%; margin: 0; overscroll-behavior: none; }   /* iPhone LINE:從金球外往下拉會整頁回彈下滑 */
   body {
     background: radial-gradient(circle at 50% 30%, #e8607e, #a8183a 70%, #6e0c22);
     color: var(--ink);
@@ -84,7 +84,7 @@
                   top: calc((41.24% + 10.31% * var(--p))); height: calc(13.81% - 10.31% * var(--p));
                   background: linear-gradient(90deg, #a86a00, #ffe27a 35%, #fff6c8 45%, #f0b52a 65%, #8a5200); box-shadow: 0 0 0.2em #0004; }
   .lever .ball { position: absolute; left: 83.65%; top: calc(41.24% + 10.31% * var(--p)); width: 15.6%; transform: translate(-50%, -50%);
-                 pointer-events: auto; cursor: grab; touch-action: none; padding: 3%; box-sizing: content-box; }
+                 pointer-events: auto; cursor: grab; touch-action: none; padding: 6%; box-sizing: content-box; }   /* 可按範圍:球外一圈(手指常按在球下緣) */
   .lever .ball img { display: block; width: 100%; filter: drop-shadow(0 0 0.5em #ffb02088); transition: filter 0.15s; }
   .lever.armed .ball img { filter: drop-shadow(0 0 0.9em #fff2a0) brightness(1.18); }
   .lever.off .ball { cursor: default; }
@@ -563,6 +563,20 @@ function leverTween(keys, dur) {
   };
   lever.anim = requestAnimationFrame(step);
 }
+/* iPhone(LINE 內建瀏覽器)會把整頁往下拖(回彈),CSS 擋不住全部:手指在頁面上移動一律不捲,只放過對話框裡要捲的條款 */
+document.addEventListener("touchmove", e => {
+  if (e.cancelable && !(e.target.closest && e.target.closest(".lm-card"))) e.preventDefault();
+}, { passive: false });
+/* iPhone(LINE 內建瀏覽器)連點兩下、兩指捏會放大整頁,頁面設定的「不准縮放」它不理:
+   - 連點兩下:第二下的 touchend 擋掉(按鈕、輸入框、對話框、大獎畫面不擋,免得按不到)
+   - 兩指捏:擋 iPhone 自己的 gesturestart / gesturechange */
+let lastTouchEnd = -1e9;
+document.addEventListener("touchend", e => {
+  const now = performance.now(), t = e.target;
+  if (now - lastTouchEnd < 350 && e.cancelable && !(t.closest && t.closest("button, input, label, a, .lm-card, #show"))) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
+["gesturestart", "gesturechange"].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 (function () {
   const ball = el("leverball");
   ball.addEventListener("pointerdown", e => {
