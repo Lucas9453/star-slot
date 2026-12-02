@@ -34,7 +34,10 @@
   /* ---------- 樣式與元件 ---------- */
   const css = document.createElement("style");
   css.textContent = `
-  .lineinfo { width: 21em; margin: 0 auto 0.5em; text-align: center; font-size: 1.05em; color: #fff3a0; letter-spacing: 0.05em; min-height: 1.4em; }
+  .lineinfo { position: fixed; left: 50%; transform: translateX(-50%); width: calc(var(--w) * 0.92); z-index: 1;
+              top: max(6px, calc(var(--vh) - var(--h) * 0.994)); padding: 0.25em 0.4em; border-radius: 1em; text-align: center; font-size: 0.92em;
+              color: #fff3c8; letter-spacing: 0.03em; background: rgba(90, 8, 26, 0.72); border: 0.1em solid #f7c53199; white-space: nowrap; overflow: hidden; }
+  .lineinfo:empty { display: none; }
   .lineinfo b { color: #ffd83d; }
   .autobtn { display: block; width: 100%; margin-top: 0.4em; border: 0; cursor: pointer; font: inherit; font-size: 1em; padding: 0.4em 0;
              color: #e8d4ff; background: #3a1626; box-shadow: inset 0 -0.2em 0 #00000055; letter-spacing: 0.1em; }
@@ -57,17 +60,19 @@
   .lm-list li { padding: 6px 4px; border-bottom: 1px dashed #7a3b00; }
   .lm-list .win { color: #ffd83d; }
   .lm-list .no { color: #c9b8a8; font-weight: 500; }
-  .sums { margin-top: 0.8em; display: none; }
+  .sums { position: absolute; left: 10.5%; width: 79%; top: 65.6%; display: none; }
   .sums.on { display: block; }
-  .sums .cells { display: flex; background: #1a0f22; border: 0.15em solid #f7c531; box-shadow: inset 0 0.2em 0 #00000055; }
-  .sums .cell { flex: 1; text-align: center; padding: 0.35em 0 0.3em; }
-  .sums .cell + .cell { border-left: 0.1em solid #f7c53155; }
-  .sums .cell b { display: block; font-size: 1.35em; color: #ffd83d; letter-spacing: 0.03em; }
-  .sums .cell.g b { color: #5ff09a; }
-  .sums .cell span { font-size: 0.72em; color: #f6e9c8; letter-spacing: 0.05em; }
-  .sums .unit { text-align: right; font-size: 0.68em; color: #fff3a0; margin-top: 0.2em; }
-  .btn.skip { background: #ece6ff; color: #3a2a6a; letter-spacing: 0.08em; font-size: 1.25em; box-shadow: inset 0 -0.3em 0 #a99ae0, inset 0 0.2em 0 #ffffff; }
-  .btn.skip:disabled { background: #ece6ff; color: #6a5a9a; box-shadow: inset 0 -0.3em 0 #a99ae0; }
+  .sums .cells { display: flex; background: rgba(110, 10, 34, 0.86); border: 0.13em solid #f7c531; border-radius: 0.7em; box-shadow: 0 0.15em 0.4em #0005; }
+  .sums .cell { flex: 1; text-align: center; padding: 0.3em 0 0.25em; }
+  .sums .cell + .cell { border-left: 0.1em solid #f7c53166; }
+  .sums .cell b { display: block; font-size: 1.3em; color: #ffd83d; letter-spacing: 0.03em; }
+  .sums .cell.g b { color: #8ff5b4; }
+  .sums .cell span { font-size: 0.72em; color: #fff0e0; letter-spacing: 0.05em; }
+  .sums .unit { text-align: right; font-size: 0.68em; color: #fff3c8; margin-top: 0.15em; text-shadow: 0 0 0.3em #6e0c22; }
+  .skipbtn { position: absolute; left: 50%; transform: translateX(-50%); top: 92.2%; border: 0.12em solid #f7c531; border-radius: 1.2em; cursor: pointer;
+             font: inherit; font-size: 0.95em; letter-spacing: 0.06em; padding: 0.35em 1em; color: #6e0c22; background: #fff6d8; box-shadow: 0 0.15em 0.4em #0005; }
+  .skipbtn[hidden] { display: none; }
+  .skipbtn:disabled { color: #a0707a; cursor: default; }
   .lm-sum { text-align: center; font-size: 17px; line-height: 1.9; }
   .lm-sum b { color: #ffd83d; }
   .lm-sum .big { font-size: 30px; }`;
@@ -92,8 +97,13 @@
     el("sumWon").textContent = f(s.won); el("sumGiven").textContent = f(s.given); el("sumUngiven").textContent = f(s.ungiven);
     sums.classList.add("on");
   }
-  /* 不分兩顆按鈕,只留「拉!」,按一下就把剩下的次數全部自動轉完(拉桿、空白鍵同一顆)。
-     轉動中「拉!」那顆變成「跳過」:只有按鈕本身(fromBtn)會觸發跳過,拉桿、空白鍵不會 */
+  /* 跳過小按鈕:只在自動轉的時候出現(剩 SKIP_MIN 轉以上才有),按下顯示「結算中…」 */
+  const skipBtn = document.createElement("button");
+  skipBtn.className = "skipbtn"; skipBtn.id = "skip"; skipBtn.hidden = true; skipBtn.textContent = "跳過，直接看結果 ▶▶";
+  skipBtn.addEventListener("click", () => pullAll(true));
+  stage.appendChild(skipBtn);
+  /* 拉桿拉一次就把剩下的次數全部自動轉完。
+     跳過只有跳過小按鈕(fromBtn)會觸發,拉桿不會 */
   function pullAll(fromBtn) {
     if (auto && skipShown && fromBtn === true) { skipRest(); return; }
     if (!acct.ready || busy || st.spinning || auto || skipping || acct.remaining <= 0) return;
@@ -147,16 +157,16 @@
 
   /* ---------- 畫面 ---------- */
   function refresh() {
-    const pullBtn = el("pull");
-    if (!acct.ready) { pullBtn.disabled = true; return; }
+    if (!acct.ready) { skipBtn.hidden = true; A.setLeverOn(false); return; }
     const n = acct.total, y = acct.remaining, x = Math.min(acct.used + (st.spinning ? 0 : 1), n);
     el("counter").textContent = y > 0 ? "還剩 " + y + " 轉" : "轉完了";
     info.innerHTML = acct.role ? esc(acct.role) + "|" + (y > 0 ? "第 <b>" + x + "</b> 轉 / 共 " + n + " 轉 還剩 <b>" + y + "</b> 轉" + (y === 1 && !st.spinning ? "(最後一轉)" : "")
                                                        : "共 " + n + " 轉，已全部轉完") : "";
     const skipMode = auto && skipShown && !skipping;
-    pullBtn.disabled = skipMode ? false : (st.spinning || busy || auto || skipping || y <= 0);
-    pullBtn.classList.toggle("skip", skipMode || skipping);
-    pullBtn.textContent = skipping ? "結算中…" : skipMode ? "跳過，直接看結果 ▶▶" : auto ? "轉動中…" : (y <= 0 && !st.spinning ? "轉完了" : "拉！");
+    A.setLeverOn(!(st.spinning || busy || auto || skipping || y <= 0));
+    skipBtn.hidden = !(skipMode || skipping);
+    skipBtn.disabled = skipping;
+    skipBtn.textContent = skipping ? "結算中…" : "跳過，直接看結果 ▶▶";
   }
 
   async function pull() {
@@ -317,7 +327,7 @@
     stageEl.style.visibility = "visible";        /* 通過的人才看得到拉霸機 */
     acct.ready = true; refresh();
     if (acct.remaining > 0) {
-      A.setMsg("拉下拉桿試試手氣");
+      A.setMsg("拉下金球，開始轉動");
       overlay("<h2>" + esc(acct.role) + "</h2><div class=\"lm-big\">您可以轉 " + acct.remaining + " 次</div>" +
         "<div style=\"text-align:center\">共 " + acct.total + " 次，已轉 " + acct.used + " 次。祝您好運！</div><button id=\"lmstart\">開始</button>");
       document.getElementById("lmstart").onclick = () => { closeOverlay(); A.audio(); };

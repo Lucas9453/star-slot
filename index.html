@@ -9,105 +9,92 @@
 <meta property="og:description" content="拉一把,試試手氣">
 <style>
   :root {
-    --bg1: #2a1a5e; --bg2: #1a1040;
-    --red: #e23a3a; --red-d: #a82020; --red-l: #ff6a5a;
     --gold: #f7c531; --gold-d: #b8860b;
-    --dark: #2a1020; --panel: #3a1626;
-    --ink: #f6e9c8;
+    --ink: #fff6e0; --wine: #7a0f24;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
   body {
-    background: radial-gradient(circle at 50% 30%, var(--bg1), var(--bg2));
+    background: radial-gradient(circle at 50% 30%, #e8607e, #a8183a 70%, #6e0c22);
     color: var(--ink);
     font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
     font-weight: 900;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; align-items: flex-end; justify-content: center;   /* 底部對齊:螢幕不夠高時只裁上面(燈籠),跳過鈕永遠看得到 */
     overflow: hidden; user-select: none; -webkit-user-select: none;
     touch-action: manipulation;
   }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
-  .stage { font-size: min(4vw, 2.15vh, 19px); position: relative; padding-right: 2.6em; }
+  /* 整台機器 = 海報(899 x 1750)+ 下面一段地板(到 1940);裡面每樣東西都用海報座標換成 % 擺 */
+  /* 寬 = 「整台放得下的寬」和「滿寬」取中間;上限:頂端裁掉不超過機器高度 7%(免得招牌被裁)。
+     螢幕夠高時四項取到同一個值 = 整台放得下、不裁。--h = 機器高、--vh = 螢幕高(有 dvh 用 dvh),line.js 頂端那行也用 */
+  .stage {
+    --vh: 100vh;
+    --w: min(100vw, 480px, calc((min(100vw, 480px) + var(--vh) * 899 / 1940) / 2), calc(var(--vh) * 899 / 1940 / 0.93));
+    --h: calc(var(--w) * 1940 / 899);
+    width: var(--w); height: var(--h); font-size: calc(var(--w) / 26);
+    position: relative; flex: none;
+    background: url(assets/poster_bg.jpg?v=1) top center / 100% auto no-repeat, linear-gradient(#b01e2c 85%, #6e0c22);
+  }
+  @supports (height: 100dvh) { .stage { --vh: 100dvh; } }
 
-  /* marquee title */
-  .marquee {
-    width: 19em; margin: 0 auto -0.3em; padding: 0.5em; position: relative; z-index: 2;
-    background-color: #7a3b00;
-    background-image: radial-gradient(circle, #fff3a0 0 28%, #f7c531 30% 42%, transparent 46%);
-    background-size: 1em 1em;
-    animation: blink 0.7s steps(1) infinite;
-    box-shadow: 0 0.3em 0 #00000055;
-  }
-  @keyframes blink { 50% { background-position: 0.5em 0.5em; filter: brightness(0.8); } }
-  .marquee .title {
-    background: var(--dark); color: var(--gold);
-    text-align: center; font-size: 1.9em; letter-spacing: 0.14em; text-indent: 0.14em; white-space: nowrap; padding: 0.25em 0 0.3em;
-    text-shadow: 0.08em 0.08em 0 #7a3b00;
-  }
+  /* 轉輪:疊在海報的轉輪窗上,三條各自對準海報的三格 */
+  .reels canvas { position: absolute; top: 42.32%; height: 18.76%; display: block; }
+  #r0 { left: 14.68%; width: 19.13%; }
+  #r1 { left: 36.26%; width: 17.46%; }
+  #r2 { left: 55.62%; width: 18.02%; }
 
-  /* cabinet */
-  .cabinet {
-    width: 21em; background: var(--red); position: relative;
-    padding: 1.6em 1.2em 1.4em;
-    box-shadow:
-      inset 0.5em 0 0 var(--red-l), inset -0.5em 0 0 var(--red-d),
-      inset 0 -0.7em 0 var(--red-d), 0 0.6em 0 #00000066;
-  }
-  .window {
-    background: var(--gold); padding: 0.35em;
-    box-shadow: 0 0 0 0.25em var(--gold-d);
-  }
-  .reels { background: #1a2238; padding: 0.4em; display: flex; gap: 0.4em; }
-  .reels canvas {
-    flex: 1; min-width: 0; width: 100%; aspect-ratio: 32 / 46; display: block;
-    background: #f4f1e4;
-  }
-
-  .row { display: flex; align-items: center; gap: 0.8em; margin-top: 1.1em; }
-  .lamp { width: 1.5em; height: 1.5em; flex: none; box-shadow: inset -0.25em -0.25em 0 #00000040, inset 0.2em 0.2em 0 #ffffff66; }
-  .lamp.g { background: #35d07a; } .lamp.y { background: #ffd83d; }
+  /* 三個總數(LINE 版)放在海報下面那塊花板裡;狀態列、訊息、獎品槽在機台下面的地板 */
+  .row { position: absolute; left: 20%; width: 60%; top: 79.8%; height: 3.1%; display: flex; align-items: center; gap: 0.5em; }
+  .lamp { width: 1.1em; height: 1.1em; flex: none; border-radius: 50%; border: 0.12em solid var(--gold);
+          background: radial-gradient(circle at 35% 35%, #fff, #ffd83d 45%, #e08a00); box-shadow: 0 0 0.3em #ffd83d88; }
+  .lamp.g { background: radial-gradient(circle at 35% 35%, #fff, #ff8aa8 45%, #d8285a); box-shadow: 0 0 0.3em #ff8aa888; }
   .lamp.on { animation: lamp 0.25s steps(1) infinite; }
-  @keyframes lamp { 50% { filter: brightness(1.8); } }
+  @keyframes lamp { 50% { filter: brightness(1.7); } }
   .counter {
-    flex: 1; background: var(--panel); text-align: center; padding: 0.45em 0;
-    font-size: 1.25em; letter-spacing: 0.1em; color: #e8d4ff;
-    box-shadow: inset 0 0.2em 0 #00000055;
+    flex: 1; text-align: center; padding: 0.2em 0; border-radius: 1em;
+    font-size: 1.05em; letter-spacing: 0.1em; color: #fff3c8;
+    background: rgba(90, 8, 26, 0.72); border: 0.1em solid #f7c53199;
   }
 
   .tray {
-    margin-top: 1em; background: #160a14; min-height: 4.6em; padding: 0.6em 0.7em 0.9em;
-    display: flex; align-items: center; gap: 0.7em; position: relative;
-    box-shadow: inset 0 0.25em 0 #00000088;
+    position: absolute; left: 19%; width: 62%; top: 83.7%; height: 7.2%;
+    background: rgba(70, 6, 20, 0.62); border: 0.12em solid #f7c531aa; border-radius: 0.8em; padding: 0 0.7em;
+    display: flex; align-items: center; gap: 0.6em; overflow: hidden;
   }
-  .tray::after { content: ""; position: absolute; left: 0.5em; right: 0.5em; bottom: 0.35em; height: 0.22em; background: #8fd8ff; }
-  .tray .hint { color: #7a6a80; font-size: 0.9em; font-weight: 700; }
-  .slotitem { display: flex; flex-direction: column; align-items: center; gap: 0.1em; animation: drop 0.35s steps(4); }
-  .slotitem canvas { width: 2.6em; height: 2.6em; }
-  .slotitem span { font-size: 0.85em; color: var(--gold); }
-  .slotitem.miss span { color: #8a7a90; }
-  .slotitem.miss canvas { opacity: 0.8; }
+  .tray .hint { color: #f3c8d0; font-size: 0.82em; font-weight: 700; width: 100%; text-align: center; }
+  .slotitem { display: flex; flex-direction: column; align-items: center; gap: 0.05em; animation: drop 0.35s ease-out; }
+  .slotitem canvas { width: 2.3em; height: 2.3em; }
+  .slotitem span { font-size: 0.78em; color: var(--gold); }
+  .slotitem.miss span { color: #d8b0b8; }
+  .slotitem.miss canvas { opacity: 0.75; }
   @keyframes drop { from { transform: translateY(-2em); opacity: 0; } }
 
-  .msg { height: 2.2em; margin-top: 0.7em; text-align: center; font-size: 1.15em; line-height: 2.2em; color: #fff; }
-  .msg.win { color: var(--gold); animation: pop 0.4s steps(3); }
-  @keyframes pop { from { transform: scale(1.6); } }
+  /* 訊息列:在海報原本畫死「拉下金球,開始轉動」那行的位置 */
+  .msg { position: absolute; left: 4%; width: 92%; top: 75.6%; height: 3.6%; display: flex; align-items: center; justify-content: center;
+         font-size: 1.2em; letter-spacing: 0.08em; color: #ffe9a8; white-space: nowrap;
+         text-shadow: 0 0.08em 0 #6e0c22, 0 0 0.4em #6e0c22, 0 0 0.15em #6e0c22; }
+  .msg.win { color: #ffd83d; animation: pop 0.4s ease-out; }
+  @keyframes pop { from { transform: scale(1.5); } }
 
-  .btn {
-    display: block; width: 100%; margin-top: 0.5em; border: 0; cursor: pointer;
-    font: inherit; font-size: 1.5em; letter-spacing: 0.3em; padding: 0.45em 0 0.55em;
-    color: #4a2500; background: var(--gold);
-    box-shadow: inset 0 -0.3em 0 var(--gold-d), inset 0 0.2em 0 #fff3a0;
-  }
-  .btn:active:not(:disabled) { transform: translateY(0.15em); box-shadow: inset 0 -0.12em 0 var(--gold-d); }
-  .btn:disabled { background: #7a6a5a; color: #3a3030; box-shadow: inset 0 -0.3em 0 #4a4038; cursor: default; }
-
-  /* lever */
-  .lever { position: absolute; right: 0; top: 9.5em; width: 2.6em; height: 9em; cursor: pointer; }
-  .lever .base { position: absolute; left: 0; bottom: 0; width: 1.6em; height: 4.2em; background: #b9d8e8; box-shadow: inset -0.35em 0 0 #7fa6bb, inset 0.25em 0 0 #e6f6ff; }
-  .lever .arm { position: absolute; left: 0.45em; bottom: 3.2em; width: 0.7em; height: 4.2em; background: #8a9aa8; transform-origin: 50% 100%; transition: height 0.18s steps(3); }
-  .lever .ball { position: absolute; left: -0.55em; top: -1.5em; width: 1.8em; height: 1.8em; border-radius: 50%; background: #e8324a; box-shadow: inset -0.3em -0.3em 0 #a81830, inset 0.25em 0.25em 0 #ff8a9a; }
-  .lever.pulled .arm { height: 0.8em; }
+  /* 拉桿:按住金球往下拉過一半、放手才轉 */
+  .lever { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; --p: 0; }
+  .lever .hub { position: absolute; left: 83.65%; top: 55.05%; width: 16.7%; transform: translate(-50%, -50%); pointer-events: none; }
+  .lever .stick { position: absolute; left: 83.65%; width: 3.6%; transform: translateX(-50%); border-radius: 0.3em;
+                  top: calc((41.24% + 10.31% * var(--p))); height: calc(13.81% - 10.31% * var(--p));
+                  background: linear-gradient(90deg, #a86a00, #ffe27a 35%, #fff6c8 45%, #f0b52a 65%, #8a5200); box-shadow: 0 0 0.2em #0004; }
+  .lever .ball { position: absolute; left: 83.65%; top: calc(41.24% + 10.31% * var(--p)); width: 15.6%; transform: translate(-50%, -50%);
+                 pointer-events: auto; cursor: grab; touch-action: none; padding: 3%; box-sizing: content-box; }
+  .lever .ball img { display: block; width: 100%; filter: drop-shadow(0 0 0.5em #ffb02088); transition: filter 0.15s; }
+  .lever.armed .ball img { filter: drop-shadow(0 0 0.9em #fff2a0) brightness(1.18); }
+  .lever.off .ball { cursor: default; }
+  .lever.off .ball img { filter: saturate(0.8) brightness(0.92); }
+  .lever.wobble .ball img { animation: wobble 0.45s ease-in-out; }
+  @keyframes wobble { 25% { transform: translateY(6%); } 50% { transform: translateY(-3%); } 75% { transform: translateY(3%); } }
+  .lvhint { position: absolute; right: 22%; top: 36%; padding: 0.3em 0.7em; border-radius: 0.8em; font-size: 1em; color: #6e0c22;
+            background: #fff6d8; border: 0.12em solid var(--gold); box-shadow: 0 0.2em 0.5em #0005; opacity: 0; transition: opacity 0.2s;
+            pointer-events: none; white-space: nowrap; z-index: 3; }
+  .lvhint.on { opacity: 1; }
 
   /* 大獎表演 */
   #show { position: fixed; inset: 0; z-index: 4; display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -157,23 +144,24 @@
 </div>
 
 <div class="stage">
-  <div class="marquee"><div class="title">幸運拉霸</div></div>
-  <div class="cabinet">
-    <div class="window"><div class="reels">
-      <canvas id="r0" width="256" height="368"></canvas>
-      <canvas id="r1" width="256" height="368"></canvas>
-      <canvas id="r2" width="256" height="368"></canvas>
-    </div></div>
-    <div class="row">
-      <div class="lamp g" id="lampL"></div>
-      <div class="counter" id="counter">抽獎 0/3</div>
-      <div class="lamp y" id="lampR"></div>
-    </div>
-    <div class="tray" id="tray"><span class="hint">中獎的獎品會掉在這裡</span></div>
-    <div class="msg" id="msg">拉下拉桿試試手氣</div>
-    <button class="btn" id="pull">拉!</button>
+  <div class="reels">
+    <canvas id="r0" width="280" height="594"></canvas>
+    <canvas id="r1" width="256" height="594"></canvas>
+    <canvas id="r2" width="264" height="594"></canvas>
   </div>
-  <div class="lever" id="lever"><div class="base"></div><div class="arm"><div class="ball"></div></div></div>
+  <div class="lever" id="lever">
+    <img class="hub" src="assets/lever_hub.png?v=1" alt="" draggable="false">
+    <div class="stick"></div>
+    <div class="ball" id="leverball"><img src="assets/lever_ball.png?v=1" alt="" draggable="false"></div>
+  </div>
+  <div class="lvhint" id="lvhint">往下拉 ↓</div>
+  <div class="msg" id="msg">拉下金球，開始轉動</div>
+  <div class="row">
+    <div class="lamp g" id="lampL"></div>
+    <div class="counter" id="counter">抽獎 0/3</div>
+    <div class="lamp y" id="lampR"></div>
+  </div>
+  <div class="tray" id="tray"><span class="hint">中獎的獎品會掉在這裡</span></div>
 </div>
 
 <script>
@@ -324,35 +312,37 @@ function makeSprite(fn) {
   }
   return cv;
 }
-const SPRITES = SYMBOLS.map(s => {
-  if (s.id !== "brand") return makeSprite(PAINT[s.id]);
+/* 圖案:六格都用圖檔(商號圖 + assets/sym_<id>.png);圖載不到才退回上面的像素圖(商號退回 7) */
+const SPRITES = SYMBOLS.map((s, i) => {
   const img = new Image();
   const sp = { photo: true, img: img };
   img.onload = () => reels.forEach(drawReel);
-  img.onerror = () => { SPRITES[0] = makeSprite(PAINT.seven); reels.forEach(drawReel); };  // 圖載不到就退回 7
-  img.src = SHOP.img;
+  img.onerror = () => { SPRITES[i] = makeSprite(PAINT[s.id === "brand" ? "seven" : s.id]); reels.forEach(drawReel); };
+  img.src = s.id === "brand" ? SHOP.img : "assets/sym_" + s.id + ".png?v=1";
   return sp;
 });
-const MISS_SPRITE = makeSprite((x, y) => {
-  const dx = x - C, dy = y - C;
-  if (Math.abs(dx) > 8 || Math.abs(dy) > 8) return null;
-  return (Math.abs(dx - dy) < 2.3 || Math.abs(dx + dy) < 2.3) ? "#8a7a90" : null;
-});
-/* 畫一個圖案:u =一格像素圖要放大幾倍;商號圖比像素圖大一圈(28 格) */
-function drawSym(c, idx, x, y, u) {
+/* 畫一個圖案:(cx, cy) 是中心,size 是邊長 */
+function drawSym(c, idx, cx, cy, size) {
   const sp = SPRITES[idx];
   if (sp.photo) {
     if (!sp.img.complete || !sp.img.naturalWidth) return;
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
-    c.drawImage(sp.img, x - 3.5 * u, y - 3.5 * u, 31 * u, 31 * u);   // 商號圖幾乎占滿整格(一格寬 32)
+    c.drawImage(sp.img, cx - size / 2, cy - size / 2, size, size);
   } else {
     c.imageSmoothingEnabled = false;
-    c.drawImage(sp, x, y, N * u, N * u);
+    c.drawImage(sp, cx - size / 2, cy - size / 2, size, size);
   }
+}
+/* 獎品槽裡「沒中」的小圖:灰色圓 + 叉 */
+function drawMiss(c, s) {
+  c.lineWidth = s * 0.07; c.strokeStyle = "#d8b0b8"; c.lineCap = "round";
+  c.beginPath(); c.arc(s / 2, s / 2, s * 0.36, 0, Math.PI * 2); c.stroke();
+  c.beginPath(); c.moveTo(s * 0.36, s * 0.36); c.lineTo(s * 0.64, s * 0.64); c.moveTo(s * 0.64, s * 0.36); c.lineTo(s * 0.36, s * 0.64); c.stroke();
 }
 
 /* ---------------- 轉輪 ---------------- */
-const U = 8, CELL = 30 * U, TOP = 11 * U, W = 32 * U, H = 46 * U;
+/* 每條轉輪一張畫布(寬依海報那格、高 594);中間那格是結果,上下各露半格 */
+const CELL = 290, SYM = 205, H = 594;
 function makeStrip() {
   const a = [];
   for (let k = 0; k < 2; k++) for (let i = 0; i < SYMBOLS.length; i++) a.push(i);
@@ -360,21 +350,33 @@ function makeStrip() {
   return a;
 }
 const reels = [0, 1, 2].map(i => ({
-  ctx: document.getElementById("r" + i).getContext("2d"),
+  ctx: document.getElementById("r" + i).getContext("2d"), W: document.getElementById("r" + i).width,
   strip: makeStrip(), pos: rnd(12), anim: null
 }));
 function mod(a, n) { return ((a % n) + n) % n; }
 
+/* 轉輪面:米白圓筒,上下和左右邊緣暗一點,像海報上的滾筒 */
+function drumShade(r) {
+  const c = r.ctx, W = r.W;
+  if (!r.g) {
+    const face = c.createLinearGradient(0, 0, W, 0);
+    face.addColorStop(0, "#ead2c8"); face.addColorStop(0.18, "#fbf0e8"); face.addColorStop(0.82, "#fbf0e8"); face.addColorStop(1, "#e6cbc0");
+    const rim = c.createLinearGradient(0, 0, 0, H);
+    rim.addColorStop(0, "rgba(110,30,45,0.55)"); rim.addColorStop(0.2, "rgba(110,30,45,0)");
+    rim.addColorStop(0.8, "rgba(110,30,45,0)"); rim.addColorStop(1, "rgba(110,30,45,0.55)");
+    r.g = { face: face, rim: rim };
+  }
+  return r.g;
+}
 function drawReel(r) {
-  const c = r.ctx, L = r.strip.length;
-  c.fillStyle = "#f4f1e4"; c.fillRect(0, 0, W, H);
+  const c = r.ctx, L = r.strip.length, W = r.W, g = drumShade(r);
+  c.fillStyle = g.face; c.fillRect(0, 0, W, H);
   const base = Math.floor(r.pos);
   for (let i = base - 1; i <= base + 2; i++) {
-    const y = Math.round((TOP + (r.pos - i) * CELL) / U) * U;
-    drawSym(c, r.strip[mod(i, L)], 4 * U, y, U);
+    const cy = H / 2 + (r.pos - i) * CELL;
+    drawSym(c, r.strip[mod(i, L)], W / 2, cy, SYM);
   }
-  c.fillStyle = "rgba(40,30,70,0.28)"; c.fillRect(0, 0, W, 3 * U); c.fillRect(0, H - 3 * U, W, 3 * U);
-  c.fillStyle = "rgba(40,30,70,0.14)"; c.fillRect(0, 3 * U, W, 3 * U); c.fillRect(0, H - 6 * U, W, 3 * U);
+  c.fillStyle = g.rim; c.fillRect(0, 0, W, H);
 }
 function easeOutBack(t) { const k = 0.9, u = t - 1; return 1 + (k + 1) * u * u * u + k * u * u; }
 
@@ -516,9 +518,8 @@ const state = { used: 0, total: 0, spinning: false };
 function setMsg(t, win) { const m = el("msg"); m.className = "msg" + (win ? " win" : ""); m.textContent = t; void m.offsetWidth; }
 function refresh() {
   if (LINE) { if (window.LINEMODE) LINEMODE.refresh(); return; }
-  el("counter").textContent = TEST_MODE ? "測試機 第 " + state.used + " 抽" : "抽獎 " + state.used + "/" + MAX_DRAWS;
-  el("pull").disabled = state.spinning || state.used >= LIMIT;
-  el("pull").textContent = state.used >= LIMIT && !state.spinning ? "抽完了" : "拉!";
+  el("counter").textContent = TEST_MODE ? "測試機 第 " + state.used + " 抽" : (state.used >= LIMIT && !state.spinning ? "抽完了" : "抽獎 " + state.used + "/" + MAX_DRAWS);
+  setLeverOn(!(state.spinning || state.used >= LIMIT));
 }
 
 /* 大獎表演:商號圖跳出來轉一圈、後面放光芒,點一下或 4.5 秒後收起來 */
@@ -534,8 +535,69 @@ function showJackpot(prize) {
 function hideJackpot() { clearTimeout(showTimer); el("show").classList.remove("on"); }
 function lamps(on) { el("lampL").classList.toggle("on", on); el("lampR").classList.toggle("on", on); }
 
-function pull(e) {
-  if (LINE) { if (window.LINEMODE) LINEMODE.pull(!!(e && e.currentTarget === el("pull"))); return; }
+/* ---------------- 拉桿:拉霸唯一的拉法 ----------------
+   按住金球往下拉,過一半(LEVER_HALF)放手才轉;沒過一半放手 = 不轉、彈回;只點一下 = 晃一下 + 提示「往下拉」。
+   --p = 拉下去的比例(0 = 原位,1 = 拉到底),畫面由 CSS 依 --p 擺金球和桿子 */
+const LEVER_HALF = 0.5;
+const lever = { on: true, p: 0, drag: null, anim: 0, userAt: -1e9 };
+function leverSet(p) {
+  lever.p = p;
+  const lv = el("lever"); lv.style.setProperty("--p", p.toFixed(3));
+  lv.classList.toggle("armed", !!lever.drag && p >= LEVER_HALF);
+}
+function setLeverOn(on) { lever.on = on; el("lever").classList.toggle("off", !on); }
+let hintTimer = 0;
+function leverHint(t) {
+  const h = el("lvhint"); h.textContent = t; h.classList.add("on");
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => h.classList.remove("on"), 1600);
+}
+function leverWobble() { const lv = el("lever"); lv.classList.remove("wobble"); void lv.offsetWidth; lv.classList.add("wobble"); }
+/* 動畫:from 到 to(可以帶一個中途點 via),dur 毫秒 */
+function leverTween(keys, dur) {
+  cancelAnimationFrame(lever.anim);
+  const t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur), n = keys.length - 1, k = Math.min(n - 1, Math.floor(t * n)), f = t * n - k;
+    leverSet(keys[k] + (keys[k + 1] - keys[k]) * (k === n - 1 ? easeOutBack(f) : f));
+    if (t < 1) lever.anim = requestAnimationFrame(step); else leverSet(keys[n]);
+  };
+  lever.anim = requestAnimationFrame(step);
+}
+(function () {
+  const ball = el("leverball");
+  ball.addEventListener("pointerdown", e => {
+    if (lever.drag) return;
+    e.preventDefault(); audio();
+    if (!lever.on) { leverWobble(); return; }
+    cancelAnimationFrame(lever.anim);
+    lever.drag = { id: e.pointerId, y0: e.clientY - lever.p * leverTravel(), moved: 0, armed: false };
+    try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  function leverTravel() { return el("lever").getBoundingClientRect().height * 0.1031; }
+  ball.addEventListener("pointermove", e => {
+    const d = lever.drag; if (!d || e.pointerId !== d.id) return;
+    const p = Math.max(0, Math.min(1, (e.clientY - d.y0) / leverTravel()));
+    d.moved = Math.max(d.moved, Math.abs(p * leverTravel()));
+    if (p >= LEVER_HALF && !d.armed) beep(1250, 0.035, "square", 0.08);
+    d.armed = p >= LEVER_HALF;
+    leverSet(p);
+  });
+  function release(e, cancelled) {
+    const d = lever.drag; if (!d || e.pointerId !== d.id) return;
+    lever.drag = null;
+    const p = lever.p;
+    leverTween([p, 0], 320);
+    if (!cancelled && p >= LEVER_HALF && lever.on) { lever.userAt = performance.now(); pull(); }
+    else if (cancelled) return;
+    else if (d.moved < 6) { leverWobble(); leverHint("往下拉 ↓"); }
+    else leverHint("要往下拉過一半喔");
+  }
+  ball.addEventListener("pointerup", e => release(e, false));
+  ball.addEventListener("pointercancel", e => release(e, true));
+})();
+
+function pull() {
+  if (LINE) { if (window.LINEMODE) LINEMODE.pull(false); return; }
   if (state.spinning || state.used >= LIMIT) return;
   hideJackpot(); audio(); sfx.pull();
   state.used++;
@@ -545,7 +607,8 @@ function pull(e) {
 function startSpin(res) {
   state.spinning = true;
   refresh(); lamps(true); setMsg("轉動中…");
-  const lv = el("lever"); lv.classList.add("pulled"); setTimeout(() => lv.classList.remove("pulled"), 260);
+  /* 客人剛拉過的那一轉拉桿已經在彈回;自動接著轉的那幾轉,拉桿自己往下動一下 */
+  if (!lever.drag && performance.now() - lever.userAt > 1500) leverTween([0, 0.8, 0], 420);
 
   const now = performance.now();
   /* 前兩個一樣時,第三輪多轉一下、配拉高音,吊一下胃口 */
@@ -579,9 +642,8 @@ function finish() {
   const item = document.createElement("div"); item.className = "slotitem" + (res.win ? "" : " miss");
   const ic = document.createElement("canvas"); ic.width = 112; ic.height = 112;
   const icx = ic.getContext("2d");
-  if (res.win && SPRITES[res.symbols[0]].photo) icx.drawImage(SPRITES[0].img, 0, 0, 112, 112);
-  else if (res.win) drawSym(icx, res.symbols[0], 8, 8, 4);
-  else { icx.imageSmoothingEnabled = false; icx.drawImage(MISS_SPRITE, 8, 8, 96, 96); }
+  if (res.win) drawSym(icx, res.symbols[0], 56, 56, 108);
+  else drawMiss(icx, 112);
   const tx = document.createElement("span"); tx.textContent = res.win ? "+" + res.prize : "沒中";
   item.appendChild(ic); item.appendChild(tx); tray.appendChild(item);
   while (tray.querySelectorAll(".slotitem").length > 5) tray.querySelector(".slotitem").remove();
@@ -629,11 +691,9 @@ function reset() {
   if (state.spinning) return;
   state.used = 0; state.total = 0;
   el("tray").innerHTML = '<span class="hint">中獎的獎品會掉在這裡</span>';
-  setMsg("拉下拉桿試試手氣"); refresh();
+  setMsg("拉下金球，開始轉動"); refresh();
 }
 
-el("pull").addEventListener("click", pull);
-el("lever").addEventListener("click", pull);
 el("reset").addEventListener("click", reset);
 el("show").addEventListener("click", hideJackpot);
 /* 試聽按鈕:只有測試機才有 */
@@ -648,9 +708,8 @@ el("audition").addEventListener("click", e => {
   if (s === "tease") sfx.tease(0, 1.75); else if (s === "miss") sfx.miss(); else if (s === "small") sfx.win(false); else if (s === "big") sfx.win(true); else if (s === "A") sfx.jackpot(); else sfx.jackpotB();
 });
 el("mute").addEventListener("click", () => { muted = !muted; el("mute").textContent = "音效:" + (muted ? "關" : "開"); });
-addEventListener("keydown", e => { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); pull(); } });
 
-document.querySelector(".marquee .title").textContent = SHOP.title; document.title = SHOP.title;
+document.title = SHOP.title;   /* 招牌字畫在海報上 */
 /* 圖卡用的展示模式(網址加 &card=1):藏掉測試按鈕、三個轉輪都停在商號圖,拿來截圖當 LINE 圖卡的主圖 */
 const CARD_MODE = new URLSearchParams(location.search).get("card") === "1";
 reels.forEach(drawReel); refresh();
@@ -660,7 +719,6 @@ if (CARD_MODE) {
   reels.forEach(r => { r.pos = r.strip.indexOf(0); drawReel(r); });
   el("counter").textContent = "免費抽獎";
   el("msg").textContent = "三個連線中大獎";
-  el("pull").textContent = "點我抽獎"; el("pull").style.letterSpacing = "0.15em";
   const hint = document.querySelector("#tray .hint"); if (hint) hint.textContent = "拉一把,試試手氣";
 }
 /* 測試用:讓自動化檢查讀得到狀態 */
@@ -668,10 +726,10 @@ window.__slot = { state: state, reels: reels, SYMBOLS: SYMBOLS, SPRITES: SPRITES
 /* LINE 模式:載入 line.js(加時間避開快取),它接手次數、綁定、問伺服器結果 */
 if (LINE) {
   window.__slotApi = { state: state, el: el, setMsg: setMsg, startSpin: startSpin, stopSpin: stopSpin, refresh: refresh, audio: audio, sfx: sfx, hideJackpot: hideJackpot,
-                       setLimit: n => { LIMIT = n; }, getLimit: () => LIMIT, SHOP_ID: SHOP_ID, SHOP: SHOP };
+                       setLimit: n => { LIMIT = n; }, getLimit: () => LIMIT, SHOP_ID: SHOP_ID, SHOP: SHOP, setLeverOn: setLeverOn };
   document.querySelector(".tools").style.display = "none";
   el("audition").style.display = "none";
-  el("pull").disabled = true; el("counter").textContent = "連線中…"; setMsg("正在確認您的 LINE…");
+  setLeverOn(false); el("counter").textContent = "連線中…"; setMsg("正在確認您的 LINE…");
   const s = document.createElement("script"); s.src = "line.js?t=" + Date.now(); document.body.appendChild(s);
 }
 </script>
