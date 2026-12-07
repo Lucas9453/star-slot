@@ -58,7 +58,7 @@
   }
 
   .tray {
-    position: absolute; left: 19%; width: 62%; top: 83.7%; height: 7.2%;
+    position: absolute; left: 19%; width: 62%; top: 86.4%; height: 7.2%;   /* 上面多一條活動時間小紙籤,獎品槽往下讓 */
     background: rgba(70, 6, 20, 0.62); border: 0.12em solid #f7c531aa; border-radius: 0.8em; padding: 0 0.7em;
     display: flex; align-items: center; gap: 0.6em; overflow: hidden;
   }
@@ -69,6 +69,45 @@
   .slotitem.miss span { color: #d8b0b8; }
   .slotitem.miss canvas { opacity: 0.75; }
   @keyframes drop { from { transform: translateY(-2em); opacity: 0; } }
+
+  /* 活動時間小紙籤:狀態列正下方、獎品槽上方,一直看得到(字在程式最上面的 EVENT) */
+  .evtag {
+    position: absolute; left: 50%; transform: translateX(-50%); top: 83.35%; height: 2.75%; padding: 0 0.8em;
+    display: flex; align-items: center; justify-content: center; gap: 0.45em; white-space: nowrap;
+    font-size: max(11px, 0.87em); font-weight: 400; letter-spacing: 0.02em; color: #ffe9a8;
+    background: linear-gradient(#b5142f, #8a0c24); border: 1px solid rgba(247, 197, 49, 0.65); border-radius: 0.4em;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+  .evtag i { font-style: normal; font-size: 0.72em; opacity: 0.85; }
+  /* 最底下一排小字:整排可點,點了滑出免責聲明小卡。字不小於 11px */
+  .foot {
+    position: absolute; left: 0; width: 100%; top: 94.2%; height: 3.9%; display: flex; align-items: center; justify-content: center;
+    font-size: max(11px, 0.8em); font-weight: 400; color: #f3c8d0; white-space: nowrap; cursor: pointer;
+  }
+  .foot b { color: #ffe9a8; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  /* 跳過鈕(line.js 畫的)原本在獎品槽下面(92.2%),獎品槽下移後那裡放不下。
+     現在放在機台底座正下方、訊息列正上方、置中。那條縫很窄,所以高度固定成機台的 3.2%、字小一點:
+     上不碰三個總數,下不碰訊息的字,右邊不碰「單位:星幣」 */
+  .stage .skipbtn { top: 72.7%; height: 3.2%; padding: 0 1em; font-size: 0.9em; white-space: nowrap; }
+  /* 免責聲明小卡:從下面滑上來蓋住下半。開著時整頁蓋一層 .ddim,後面的拉桿、跳過鈕按不到 */
+  .ddim { position: fixed; inset: 0; z-index: 3; background: rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .ddim.open { opacity: 1; pointer-events: auto; }
+  .dsheet {
+    position: fixed; left: 50%; bottom: 0; z-index: 3; width: min(100%, 480px); transform: translate(-50%, 105%);
+    transition: transform 0.25s ease;
+    background: linear-gradient(#7a0f26, #4e0716); border-top: 2px solid rgba(247, 197, 49, 0.65); border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+    color: #fff3c8; font-size: 12.5px; font-weight: 400; line-height: 1.7; cursor: default;
+  }
+  .dsheet.open { transform: translate(-50%, 0); }
+  .dsheet[hidden] { display: none; }   /* 收起來滑到底之後整張拿掉(平常頁面上沒有這顆「知道了」) */
+  .dsheet h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 700; line-height: 1.55; color: #ffe9a8; text-align: center; letter-spacing: 2px; }
+  .dsheet ol { margin: 0; padding-left: 1.4em; }
+  .dsheet li { margin: 0 0 5px; }
+  .dsheet li.hot { color: #fff; font-weight: 700; }
+  .dsheet a { color: inherit; }
+  .dsheet .ok { display: block; margin: 10px auto 0; font: inherit; font-size: 13.5px; padding: 7px 30px; border-radius: 18px;
+                border: 1px solid rgba(247, 197, 49, 0.65); background: rgba(90, 8, 26, 0.8); color: #ffe9a8; cursor: pointer; }
 
   /* 訊息列:在海報原本畫死「拉下金球,開始轉動」那行的位置 */
   .msg { position: absolute; left: 4%; width: 92%; top: 75.6%; height: 3.6%; display: flex; align-items: center; justify-content: center;
@@ -161,11 +200,41 @@
     <div class="counter" id="counter">抽獎 0/3</div>
     <div class="lamp y" id="lampR"></div>
   </div>
+  <div class="evtag" id="evtag"><i aria-hidden="true">✦</i><span id="evtext"></span><i aria-hidden="true">✦</i></div>
   <div class="tray" id="tray"><span class="hint">中獎的獎品會掉在這裡</span></div>
+  <a class="foot" id="foot" role="button" aria-haspopup="dialog"><span><b id="footlink"></b><span id="footnote"></span></span></a>
+</div>
+<div class="ddim" id="ddim"></div>
+<div class="dsheet" id="dsheet" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
+  <h3 id="dtitle"></h3>
+  <ol id="dlist"></ol>
+  <button class="ok" id="dok" type="button"></button>
 </div>
 
 <script>
 "use strict";
+/* =====================================================================
+   活動檔期的字(下次換檔期只改這一組)
+   - period              : 活動時間那一行(狀態列下面的小紙籤)
+   - footLink / footNote : 最底下一排小字(整排可點,點了滑出免責聲明小卡)
+   - terms               : 免責聲明各條;第 1 條畫面上是粗體;一條裡要分行就寫成陣列
+   這裡只有字:到期清除、截止之後的畫面不在這一頁做
+   換檔期時 line.js 還有兩句帶日期的字要一起改:綁定說明 ⑤、切回頁面時的提示(還剩 N 次…)
+   ===================================================================== */
+const EVENT = {
+  period: "好利連連來 限定 12/3 起 ~ 12/25 23:59 止",
+  footLink: "免責聲明 ›",
+  footNote: "活動內容公司保留最終解釋權力",
+  termsTitle: "免責聲明",
+  termsOk: "知道了",
+  terms: [
+    "活動到 12/25 23:59 截止。截止後，沒拉完的次數與已中未給的星幣為您保留到 12/31 23:59；時間一到就清除，不保留、不補發。",
+    "拉霸次數與中獎結果，以系統紀錄為準。",
+    "如遇系統異常、連線中斷或不當操作，本活動得取消該次結果或參加資格。",
+    "本活動得視情況調整、暫停或終止，以最新公告為準。",
+    ["有任何問題請洽好利來客服。", "電話：0965308309", "LINE：@cpm3361b"]
+  ]
+};
 /* =====================================================================
    設定(全部是暫定值)
    - MAX_DRAWS : 最多抽幾次
@@ -710,6 +779,31 @@ function reset() {
 
 el("reset").addEventListener("click", reset);
 el("show").addEventListener("click", hideJackpot);
+/* ---------------- 活動時間、最底下一排、免責聲明小卡(字在最上面的 EVENT) ----------------
+   小卡開著時整頁蓋一層 #ddim,後面的拉桿、跳過鈕按不到;按「知道了」或點暗處收起 */
+(function () {
+  el("evtext").textContent = EVENT.period;
+  el("footlink").textContent = EVENT.footLink;
+  el("footnote").textContent = " · " + EVENT.footNote;
+  el("dtitle").textContent = EVENT.termsTitle;
+  el("dok").textContent = EVENT.termsOk;
+  EVENT.terms.forEach((t, i) => {
+    const li = document.createElement("li"); if (i === 0) li.className = "hot";
+    [].concat(t).forEach((line, k) => { if (k) li.appendChild(document.createElement("br")); li.appendChild(document.createTextNode(line)); });
+    el("dlist").appendChild(li);
+  });
+  let termsTimer = 0;
+  function setTerms(open) {
+    const sh = el("dsheet");
+    clearTimeout(termsTimer);
+    if (open) { sh.hidden = false; void sh.offsetWidth; }               /* 先放回頁面,再滑上來 */
+    else termsTimer = setTimeout(() => { sh.hidden = true; }, 300);     /* 滑下去之後整張拿掉 */
+    el("ddim").classList.toggle("open", open); sh.classList.toggle("open", open);
+  }
+  el("foot").addEventListener("click", () => setTerms(true));
+  el("dok").addEventListener("click", () => setTerms(false));
+  el("ddim").addEventListener("click", () => setTerms(false));
+})();
 /* 試聽按鈕:只有測試機才有 */
 /* 上方三顆(音效、換商號、重置)和下方試聽列平常都藏起來;網址加 &debug=1 才會出現,給開發時用 */
 if (new URLSearchParams(location.search).get("debug") !== "1") {

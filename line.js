@@ -250,7 +250,7 @@
   addEventListener("beforeunload", e => { if (acct.ready && acct.remaining > 0) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && acct.ready && acct.remaining > 0 && !st.spinning && !busy && !auto)
-      A.setMsg("還剩 " + acct.remaining + " 次，次數會為您保留");
+      A.setMsg("還剩 " + acct.remaining + " 次，次數為您保留到 12/31 23:59");
   });
 
   /* ---------- 綁定 ---------- */
@@ -262,7 +262,7 @@
     ["② 您的資料會用在哪裡", "我們會使用您的 LINE 顯示名稱與識別碼，確認角色是由您本人綁定，並記錄回饋結果。資料僅用於本活動的身分確認、回饋發放與客服查核。"],
     ["③ 綁定後想更換 LINE 帳號", "每個遊戲角色限綁定一個 LINE 帳號。綁定後如需更換，歡迎聯繫" + CS + "，我們會協助您處理。"],
     ["④ 中獎後怎麼領取", "中獎回饋會由" + CS + "確認後發放。如果收到自稱可以「代領」或「代辦」的訊息，請勿相信。有疑問，歡迎向" + CS + "確認。"],
-    ["⑤ 這次沒轉完，下次可以接著轉", "剩下的次數會為您保留。下次從" + SHOPN + " LINE 的選單進入活動，就可以接著轉。"],
+    ["⑤ 這次沒轉完，下次可以接著轉", "剩下的次數會為您保留。下次從" + SHOPN + " LINE 的選單進入活動，就可以接著轉。活動到 12/25 23:59 截止；截止後，沒轉完的次數與已中未給的星幣保留到 12/31 23:59，時間一到就清除，不保留、不補發。"],
     ["⑥ 活動規則與異常處理", "回饋內容與活動規則以" + SHOPN + "公告為準。如發現冒用、異常或違反活動規定，主辦方得取消活動資格與回饋，並保留調整、暫停或終止活動的權利。"]
   ];
   const TERMS = () => "<p>" + esc(TERMS_INTRO) + "</p>" +
