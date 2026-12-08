@@ -46,8 +46,14 @@
   .lm-card { width: min(92vw, 420px); max-height: 88vh; overflow: auto; background: #2a1020; border: 4px solid #f7c531; box-shadow: 0 0 0 4px #7a3b00;
              padding: 18px 16px; color: #f6e9c8; font-size: 15px; font-weight: 700; line-height: 1.6; }
   .lm-card h2 { margin: 0 0 10px; color: #ffd83d; font-size: 20px; text-align: center; letter-spacing: 0.08em; }
+  .lm-card h2.glow { margin: 2px 0 14px; font-size: clamp(23px, 6.8vw, 27px); font-weight: 900; letter-spacing: 0.12em; color: #ffe27a; -webkit-text-stroke: 0.7px #ffe27a; text-shadow: 0 2px 0 #7a3b00, 0 0 6px rgba(255, 216, 61, 0.95), 0 0 16px rgba(255, 170, 0, 0.8), 0 0 30px rgba(255, 120, 0, 0.55); animation: lmglow 2.2s ease-in-out infinite alternate; }
+  @keyframes lmglow { from { text-shadow: 0 2px 0 #7a3b00, 0 0 4px rgba(255, 216, 61, 0.8), 0 0 10px rgba(255, 170, 0, 0.55), 0 0 18px rgba(255, 120, 0, 0.3); } to { text-shadow: 0 2px 0 #7a3b00, 0 0 8px rgba(255, 236, 140, 1), 0 0 20px rgba(255, 190, 40, 0.95), 0 0 38px rgba(255, 130, 0, 0.7); } }
+  @media (prefers-reduced-motion: reduce) { .lm-card h2.glow { animation: none; } }
   .lm-card .terms { background: #160a14; padding: 10px 12px; font-size: 13px; font-weight: 500; max-height: 34vh; overflow: auto; }
   .lm-card .terms p { margin: 0 0 8px; }
+  .lm-card .terms p.ti { margin-top: 14px; }
+  .lm-card .hint { font-size: 13px; font-weight: 500; opacity: 0.85; }
+  .lm-card #lmgo { font-size: clamp(15px, 4.6vw, 18px); letter-spacing: 0.04em; white-space: nowrap; }
   .lm-card .terms .th { color: #ffd83d; }
   .lm-card label { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; }
   .lm-card input[type=text] { width: 100%; font: inherit; font-size: 17px; padding: 8px; border: 2px solid #f7c531; background: #fff; color: #222; }
@@ -55,6 +61,43 @@
                     color: #4a2500; background: #f7c531; box-shadow: inset 0 -4px 0 #b8860b; letter-spacing: 0.15em; }
   .lm-card button:disabled { background: #7a6a5a; color: #3a3030; box-shadow: none; }
   .lm-card .err { color: #ff8a8a; min-height: 1.4em; margin-top: 6px; }
+  /* 綁定畫面專用的樣子(酒紅金框、招財貓圓章、說明在內框裡捲)。只有 showBind 會加 lm-bind,其他小視窗不受影響 */
+  .lm-ov.lm-bind { background: linear-gradient(rgba(43, 7, 22, 0.3), rgba(32, 7, 19, 0.68)), url(assets/poster_bg.jpg?v=1) center 35% / cover no-repeat #2e0c17;
+                   padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .lm-bind .lm-card, .lm-bind .lm-card * { box-sizing: border-box; }
+  .lm-bind .lm-card { display: flex; flex-direction: column; width: min(100%, 418px); max-height: 100%; padding: 0 5px; border: 1px solid #dfb46c; border-radius: 20px; color: #ffeddb; font-weight: 500; line-height: 1.7;
+                      background: linear-gradient(145deg, #841c35, #541126 65%, #390e1c); overscroll-behavior: contain;
+                      box-shadow: 0 16px 60px rgba(25, 0, 13, 0.85), inset 0 0 0 4px #61152a, inset 0 0 0 5px rgba(212, 155, 94, 0.38); }
+  .lm-bind .bhead { flex: none; text-align: center; padding: 18px 18px 15px; }
+  .lm-bind .bcat { display: block; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; border: 2px solid #e6bc76; box-shadow: 0 0 0 3px #60192a, 0 0 0 4px #b78655;
+                   background: #c64045 url(assets/poster_bg.jpg?v=1) center 27% / 178% auto; }
+  .lm-bind h2.glow { margin: 0; }
+  .lm-bind .brule { display: block; width: 78%; height: 9px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, #ddac68 40%, transparent 48%, transparent 52%, #ddac68 60%, transparent) center / 100% 1px no-repeat; }
+  .lm-bind .brule::after { content: ""; display: block; width: 6px; height: 6px; margin: auto; background: #ffd497; border: 1px solid #c29357; transform: translateY(1px) rotate(45deg); }
+  .lm-bind .terms { background: #3a1020; border: 1px solid #b47c56; border-radius: 10px; padding: 14px 16px; margin: 0 14px; flex: 0 1 auto; min-height: 104px; max-height: 36vh; max-height: 36dvh; font-size: 15px; font-weight: 500;
+                    box-shadow: inset 0 2px 8px rgba(37, 6, 18, 0.6); overflow-wrap: anywhere; }
+  .lm-bind .terms p { margin: 0 0 0.9em; }
+  .lm-bind .terms p:last-child { margin-bottom: 0; }
+  .lm-bind .terms > p:first-child { font-weight: 700; color: #ffe2b1; }
+  .lm-bind .terms p.ti { margin-top: 15px; padding-top: 13px; border-top: 1px solid rgba(230, 173, 113, 0.24); }
+  .lm-bind .terms .th { color: #ffdb88; font-weight: 800; }
+  .lm-bind .bfoot { flex: none; padding: 5px 15px 20px; }
+  .lm-bind .bneed { flex: none; position: relative; height: 38px; margin: -39px 15px 1px; padding-top: 15px; border-radius: 0 0 9px 9px; text-align: center; font-size: 13px; font-weight: 700; line-height: 22px;
+                    color: #ffdb88; pointer-events: none; background: linear-gradient(rgba(42, 9, 22, 0), rgba(42, 9, 22, 0.98) 38%); transition: opacity 0.25s, visibility 0s 0.25s; }
+  .lm-bind .bneed.ok { opacity: 0; visibility: hidden; }
+  .lm-bind .bneed.flash { animation: lmneed 0.8s ease-out; }
+  @keyframes lmneed { 0%, 40%, 80% { color: #fff; text-shadow: 0 0 10px #ffb400, 0 0 18px #ff7a00; } 20%, 60%, 100% { color: #ffdb88; text-shadow: none; } }
+  .lm-bind .bagree.locked { opacity: 0.6; }
+  .lm-bind .bagree { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0; line-height: 1.55; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .lm-bind #lmagree { width: 21px; height: 21px; margin: 0; flex: none; accent-color: #ffce71; }
+  .lm-bind .bask { margin: 7px 0 6px; font-weight: 700; line-height: 1.5; }
+  .lm-bind .hint { display: block; font-size: 13px; font-weight: 400; color: #efd0d1; opacity: 1; }
+  .lm-bind #lmrole { display: block; width: 100%; height: 46px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cda16d; background: #fff5e7; color: #351a21; font-size: 16px; }
+  .lm-bind #lmrole::placeholder { color: #706565; }
+  .lm-bind #lmgo { min-height: 46px; margin-top: 12px; padding: 0; border-radius: 9px; border: 1px solid #ffdf9d; background: linear-gradient(#ffe09a, #edb24e); color: #51112a;
+                   font-size: 16px; font-weight: 800; letter-spacing: 0.04em; box-shadow: none; white-space: nowrap; }
+  .lm-bind #lmgo:disabled { background: #ae8764; color: #39231e; border-color: #bb9877; }
+  @media (max-height: 700px) { .lm-bind .bhead { padding: 10px 10px 8px; } .lm-bind .bcat { width: 40px; height: 40px; margin-bottom: 4px; } .lm-bind .brule { margin-top: 6px; } .lm-bind .bfoot { padding: 2px 15px 12px; } .lm-bind .bagree { min-height: 44px; } .lm-bind #lmgo { margin-top: 6px; } }
   .lm-big { font-size: 34px; color: #ffd83d; text-align: center; margin: 8px 0; }
   .lm-list { margin: 8px 0; padding: 0; list-style: none; }
   .lm-list li { padding: 6px 4px; border-bottom: 1px dashed #7a3b00; }
@@ -254,38 +297,82 @@
   });
 
   /* ---------- 綁定 ---------- */
-  /* 活動說明與同意事項:照定稿原文 */
-  const TERMS_INTRO = "親愛的玩家，您好！謝謝您一直以來的支持。為了讓這份回饋順利送到您手上，綁定前請花一分鐘看看以下說明。閱讀並同意後，就可以繼續綁定角色。";
-  /* 單價要等伺服器回來才知道,所以說明文字用函式組 */
-  const TERMS_ITEMS = () => [
-    ["① 回饋次數怎麼算", "這是我們為您準備的回饋贈禮，參加無須另外付費。回饋次數依您每一筆儲值金額計算，每滿 " + UNIT() + " 元可轉 1 次，計算方式可能隨活動調整。"],
-    ["② 您的資料會用在哪裡", "我們會使用您的 LINE 顯示名稱與識別碼，確認角色是由您本人綁定，並記錄回饋結果。資料僅用於本活動的身分確認、回饋發放與客服查核。"],
-    ["③ 綁定後想更換 LINE 帳號", "每個遊戲角色限綁定一個 LINE 帳號。綁定後如需更換，歡迎聯繫" + CS + "，我們會協助您處理。"],
-    ["④ 中獎後怎麼領取", "中獎回饋會由" + CS + "確認後發放。如果收到自稱可以「代領」或「代辦」的訊息，請勿相信。有疑問，歡迎向" + CS + "確認。"],
-    ["⑤ 這次沒轉完，下次可以接著轉", [
-      "還沒轉完也沒關係，好運先幫您留著！下次只要從" + SHOPN + " LINE 選單進入活動，就能接著轉，繼續迎接驚喜囉！",
-      "活動將於 12/25 23:59 結束，剩餘的拉霸次數及尚未領取的中獎星幣，我們都會為您保留至 12/31 23:59。記得把握時間，將屬於您的好運通通帶回家！",
-      "逾期未使用的拉霸次數及未領取的星幣，將由系統統一回收，恕無法補發。"
-    ]],
-    ["⑥ 活動規則與異常處理", "回饋內容與活動規則以" + SHOPN + "公告為準。如發現冒用、異常或違反活動規定，主辦方得取消活動資格與回饋，並保留調整、暫停或終止活動的權利。"],
-    ["⑦ 防詐騙提醒", SHOPN + "不會以任何理由要求您提供密碼、驗證碼。活動只從" + SHOPN + " LINE 的選單進入，請勿點擊來路不明的連結。如接到可疑的訊息或來電，請先向" + CS + "確認，或撥打 165 反詐騙專線。"]
+  /* 活動說明與同意事項:照定稿原文,一字不改。
+     一段 = 一行(字串)或幾行(陣列,段內換行);段跟段之間空一行。一條 = [標題, [段, 段…]]。
+     ① 的 500 / 1 次 / 2 次照定稿寫死:改了開單系統的單價或倍數,這裡要跟著改字。 */
+  const TERMS_INTRO = [
+    "親愛的老闆，您好！❤️",
+    "感謝老闆一直以來對" + SHOPN + "的長期支持與陪伴！為了讓每一份回饋都能順利送到老闆手上，綁定前請花一分鐘閱讀以下說明，確認並同意後，就可以完成角色綁定，開心迎接好運囉！"
   ];
-  /* 一條的內文要分段就寫成陣列,段跟段之間換行 */
-  const TERMS = () => "<p>" + esc(TERMS_INTRO) + "</p>" +
-    TERMS_ITEMS().map(t => '<p><b class="th">' + esc(t[0]) + "</b><br>" + [].concat(t[1]).map(esc).join("<br>") + "</p>").join("");
+  const TERMS_ITEMS = () => [
+    ["① 回饋次數怎麼算？", [
+      "這是" + SHOPN + "為老闆準備的專屬回饋贈禮，參加無須另外付費！每筆儲值金額每滿 500 元，即可獲得 1 次拉霸機會。",
+      ["🎁 活動期間限定，代幣加倍送！", "每滿 500 元即可獲得 2 次拉霸機會，讓老闆的好運加倍、驚喜也加倍！"]
+    ]],
+    ["② 老闆的資料會用在哪裡？", [
+      "為了保障老闆的回饋權益，我們會使用 LINE 顯示名稱及識別碼，確認角色綁定身分並記錄回饋結果。",
+      "相關資料僅用於本次活動的身分確認、回饋發放及客服查核，請老闆放心。"
+    ]],
+    ["③ 綁定後想更換 LINE 帳號怎麼辦？", [
+      "每個遊戲角色限綁定一個 LINE 帳號。日後若有更換帳號的需求，別擔心！歡迎隨時聯繫" + CS + "，我們會協助老闆處理。"
+    ]],
+    ["④ 中獎後怎麼領取？", [
+      "恭喜老闆，好運降臨囉！🎉",
+      "中獎星幣將由" + CS + "確認後發放。如收到任何自稱可以「代領」或「代辦」的訊息，請老闆千萬別輕信，以免受騙。如有任何疑問，歡迎隨時向" + CS + "確認。"
+    ]],
+    ["⑤ 這次沒轉完，下次可以接著轉嗎？", [
+      "老闆別擔心！只要活動規則允許保留剩餘次數，下次從" + SHOPN + " LINE 選單進入活動，就能接著轉，繼續迎接驚喜囉！",
+      "每次活動的回饋方式、次數保留及獎勵領取期限可能有所不同，實際規定以當次活動公告為準。",
+      "💛 " + SHOPN + "貼心提醒： 請老闆留意各活動的使用及領獎期限，別讓屬於自己的好運悄悄溜走囉！"
+    ]],
+    ["⑥ 活動規則與異常處理", [
+      "為了維護每位老闆的參與權益，回饋內容及活動規則均以" + SHOPN + "公告為準。",
+      "如遇系統異常或回饋未正常發放，歡迎聯繫" + CS + "，我們將協助查核及處理。",
+      "如經查證有冒用他人身分、不當操作或違反活動規定等情形，" + SHOPN + "得取消參與資格及相關回饋。若遇特殊情況，" + SHOPN + "保留依公平合理原則調整、暫停或終止活動的權利，相關異動將另行公告。"
+    ]],
+    ["⑦ 防詐騙貼心提醒", [
+      "🛡️ 老闆的帳號安全，" + SHOPN + "和您一起守護！",
+      SHOPN + "絕不會以任何理由要求老闆提供密碼或驗證碼。請務必從" + SHOPN + " LINE 選單進入活動，切勿點擊來路不明的連結。",
+      "如收到可疑訊息或來電，請先聯繫" + CS + "確認，或撥打 165 反詐騙專線，保護自己的帳號與財產安全。"
+    ]]
+  ];
+  const BIND_AGREE = "我已閱讀並同意以上活動說明及相關規定";
+  const BIND_ASK = "請輸入老闆的遊戲角色名稱", BIND_HINT = "（只需綁定一次，往後參加本次活動就更方便囉！）";
+  const BIND_PH = "請輸入遊戲角色名稱", BIND_GO = "確認綁定，開啟好利連連來";
+  const BIND_NEED = "請先將上方說明滑到最底，再勾選同意";   // 說明還沒滑到底時疊在說明框下緣的提示(滑到底過一次才能打勾)
+  const TPARA = g => [].concat(g).map(esc).join("<br>");
+  const TERMS = () => TERMS_INTRO.map(g => "<p>" + TPARA(g) + "</p>").join("") +
+    TERMS_ITEMS().map(t => '<p class="ti"><b class="th">' + esc(t[0]) + "</b><br>" + TPARA(t[1][0]) + "</p>" +
+      t[1].slice(1).map(g => "<p>" + TPARA(g) + "</p>").join("")).join("");
 
   function showBind(note) {
-    overlay('<h2>贈禮回饋綁定</h2><div class="terms">' + TERMS() + "</div>" +
-      '<label><input type="checkbox" id="lmagree"> 我已閱讀並同意以上說明</label>' +
-      '<div>請輸入您的遊戲角色名稱(只需要填一次)</div><input type="text" id="lmrole" maxlength="30" autocomplete="off">' +
-      '<div class="err" id="lmerr">' + esc(note || "") + '</div><button id="lmgo" disabled>送出綁定</button>');
+    overlay('<div class="bhead"><i class="bcat" aria-hidden="true"></i><h2 class="glow">贈禮回饋綁定</h2><i class="brule" aria-hidden="true"></i></div>' +
+      '<div class="terms">' + TERMS() + "</div>" +
+      '<div class="bneed" id="lmneed">' + esc(BIND_NEED) + '</div>' +
+      '<div class="bfoot"><label class="bagree locked"><input type="checkbox" id="lmagree" aria-disabled="true"> ' + esc(BIND_AGREE) + '</label>' +
+      '<div class="bask">' + esc(BIND_ASK) + '<span class="hint">' + esc(BIND_HINT) + '</span></div>' +
+      '<input type="text" id="lmrole" maxlength="30" autocomplete="off" placeholder="' + esc(BIND_PH) + '">' +
+      '<div class="err" id="lmerr">' + esc(note || "") + '</div><button id="lmgo" disabled>' + esc(BIND_GO) + '</button></div>').classList.add("lm-bind");
     const agree = document.getElementById("lmagree"), role = document.getElementById("lmrole"), go = document.getElementById("lmgo");
-    const upd = () => { go.disabled = !(agree.checked && role.value.trim()); };
+    const terms = document.querySelector("#lmov .terms"), need = document.getElementById("lmneed");
+    let read = false;   // 說明滑到最底過一次才算看完;不用滑就看得完的畫面直接算。解開後往回滑不會再鎖
+    const upd = () => { go.disabled = !(read && agree.checked && role.value.trim()); };
+    const seen = () => {
+      if (read || terms.scrollHeight - terms.clientHeight - terms.scrollTop > 8) return;
+      read = true; need.classList.add("ok"); agree.removeAttribute("aria-disabled"); agree.closest("label").classList.remove("locked");
+    };
+    terms.addEventListener("scroll", seen, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(seen).observe(terms);
+    seen();
+    agree.addEventListener("click", e => {   // 還沒滑完:勾不上去,提示閃一下
+      if (read) return;
+      e.preventDefault(); need.classList.remove("flash"); void need.offsetWidth; need.classList.add("flash");
+    });
     agree.onchange = upd; role.oninput = upd;
     go.onclick = async () => {
       go.disabled = true; go.textContent = "核對中…";
       const j = await api("bind", { role: role.value.trim(), consent: true, shop: A.SHOP_ID });
-      go.textContent = "送出綁定";
+      go.textContent = BIND_GO;
       if (!j.ok) { document.getElementById("lmerr").textContent = j.error || "送出失敗，請再試一次"; upd(); return; }
       apply(j);
       if (j.bound && j.status === "通過") bindDone();
