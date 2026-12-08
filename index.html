@@ -24,6 +24,10 @@
     touch-action: manipulation;
   }
   #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  /* 滿版:機台兩旁(螢幕比機台高時還有上緣)補上同一張海報,放大鋪滿、糊掉、稍微壓暗,看不到兩條邊。
+     墊在最底下、按不到;機台自己的大小和位置不動 */
+  .bgfill { position: fixed; inset: -20px; z-index: -1; pointer-events: none;
+            background: url(assets/poster_bg.jpg?v=1) center bottom / cover no-repeat; filter: blur(10px) brightness(0.92); }
 
   /* 整台機器 = 海報(899 x 1750)+ 下面一段地板(到 1940);裡面每樣東西都用海報座標換成 % 擺 */
   /* 寬 = 「整台放得下的寬」和「滿寬」取中間;上限:頂端裁掉不超過機器高度 7%(免得招牌被裁)。
@@ -79,7 +83,7 @@
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   }
   .evtag i { font-style: normal; font-size: 0.72em; opacity: 0.85; }
-  /* 最底下一排小字:整排可點,點了滑出免責聲明小卡。字不小於 11px */
+  /* 最底下一行小字:整行可點,點了滑出「活動注意事項與免責聲明」小卡。字不小於 11px */
   .foot {
     position: absolute; left: 0; width: 100%; top: 94.2%; height: 3.9%; display: flex; align-items: center; justify-content: center;
     font-size: max(11px, 0.8em); font-weight: 400; color: #f3c8d0; white-space: nowrap; cursor: pointer;
@@ -108,25 +112,44 @@
   body.ended .foot { z-index: 10; }
   body.ended .ddim, body.ended .dsheet { z-index: 11; }
   .stage .skipbtn { top: 72.7%; height: 3.2%; padding: 0 1em; font-size: 0.9em; white-space: nowrap; }
-  /* 免責聲明小卡:從下面滑上來蓋住下半。開著時整頁蓋一層 .ddim,後面的拉桿、跳過鈕按不到 */
+  /* 「活動注意事項與免責聲明」小卡:從下面滑上來,最高到螢幕九成;比螢幕長就在卡裡上下滑(「我知道了」在最下面)。
+     開著時整頁蓋一層 .ddim,後面的拉桿、跳過鈕按不到 */
   .ddim { position: fixed; inset: 0; z-index: 3; background: rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
   .ddim.open { opacity: 1; pointer-events: auto; }
   .dsheet {
-    position: fixed; left: 50%; bottom: 0; z-index: 3; width: min(100%, 480px); transform: translate(-50%, 105%);
-    transition: transform 0.25s ease;
-    background: linear-gradient(#7a0f26, #4e0716); border-top: 2px solid rgba(247, 197, 49, 0.65); border-radius: 16px 16px 0 0;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
-    color: #fff3c8; font-size: 12.5px; font-weight: 400; line-height: 1.7; cursor: default;
+    position: fixed; left: 50%; bottom: 0; z-index: 3; width: min(100%, 480px); max-height: 90vh; transform: translate(-50%, 105%);
+    transition: transform 0.25s ease; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    background: linear-gradient(#8a1a34, #5a1022); border: 2px solid #d9a441; border-bottom: 0; border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45); padding: 14px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    color: #fff; font-size: 14px; font-weight: 400; line-height: 1.6; cursor: default;
   }
+  @supports (height: 100dvh) { .dsheet { max-height: 90dvh; } }
   .dsheet.open { transform: translate(-50%, 0); }
-  .dsheet[hidden] { display: none; }   /* 收起來滑到底之後整張拿掉(平常頁面上沒有這顆「知道了」) */
-  .dsheet h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 700; line-height: 1.55; color: #ffe9a8; text-align: center; letter-spacing: 2px; }
-  .dsheet ol { margin: 0; padding-left: 1.4em; }
-  .dsheet li { margin: 0 0 5px; }
-  .dsheet li.hot { color: #fff; font-weight: 700; }
-  .dsheet a { color: inherit; }
-  .dsheet .ok { display: block; margin: 10px auto 0; font: inherit; font-size: 13.5px; padding: 7px 30px; border-radius: 18px;
-                border: 1px solid rgba(247, 197, 49, 0.65); background: rgba(90, 8, 26, 0.8); color: #ffe9a8; cursor: pointer; }
+  .dsheet[hidden] { display: none; }   /* 收起來滑到底之後整張拿掉(平常頁面上沒有這顆「我知道了」) */
+  .dsheet h3 { margin: 0 0 10px; font-size: 18px; font-weight: 700; line-height: 1.5; color: #ffe9a8; text-align: center; letter-spacing: 0.04em; }
+  .dsheet table { width: 100%; border-collapse: collapse; border: 1.5px solid #d9a441; font-size: 14.5px; margin: 0 0 12px; }
+  .dsheet td { border: 1px solid rgba(217, 164, 65, 0.7); padding: 6px 9px; }
+  .dsheet td:first-child { width: 44%; }
+  .dsheet td:last-child { color: #ffd978; font-weight: 800; }
+  .dsheet .tiph { font-size: 15.5px; font-weight: 800; color: #ffe9a8; margin-bottom: 3px; }
+  .dsheet .tip { line-height: 1.7; }
+  .dsheet .tipw { margin-top: 7px; font-size: 14.5px; font-weight: 800; color: #ffd978; }
+  .dsheet hr { border: 0; border-top: 1px solid rgba(217, 164, 65, 0.6); margin: 12px 0 10px; }
+  .dsheet .acc { border: 1.5px solid #d9a441; border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .dsheet .acch { display: flex; width: 100%; justify-content: space-between; align-items: center; margin: 0; padding: 8px 11px; border: 0; background: none;
+                  font: inherit; font-size: 15px; font-weight: 700; color: inherit; text-align: left; cursor: pointer; }
+  .dsheet .acch i { font-style: normal; font-size: 12px; transition: transform 0.2s; }
+  .dsheet .acc.open .acch { background: linear-gradient(#ffe08a, #e6b54a); color: #4a0d1a; }
+  .dsheet .acc.open .acch i { transform: rotate(180deg); }
+  .dsheet .accb { display: none; padding: 9px 11px 10px; font-size: 13.5px; line-height: 1.7; }
+  .dsheet .acc.open .accb { display: block; }
+  .dsheet ol { margin: 0; padding-left: 19px; }
+  .dsheet li { margin: 0 0 4px; }
+  .dsheet .dbtns { display: flex; gap: 9px; margin: 12px 0 10px; }
+  .dsheet .dbtns a { flex: 1; text-align: center; border: 1.5px solid #d9a441; border-radius: 10px; padding: 8px 0; font-size: 15px; font-weight: 700;
+                     color: inherit; text-decoration: none; cursor: pointer; }
+  .dsheet .ok { display: block; width: 100%; margin: 0; font: inherit; font-size: 17px; font-weight: 800; padding: 10px 0; border: 0; border-radius: 12px;
+                background: linear-gradient(#ffe08a, #e6b54a); color: #4a0d1a; cursor: pointer; }
 
   /* 訊息列:在海報原本畫死「拉下金球,開始轉動」那行的位置 */
   .msg { position: absolute; left: 4%; width: 92%; top: 75.6%; height: 3.6%; display: flex; align-items: center; justify-content: center;
@@ -180,6 +203,7 @@
 </style>
 </head>
 <body>
+<div class="bgfill" id="bgfill" aria-hidden="true"></div>
 <canvas id="fx"></canvas>
 <div id="show">
   <div class="rays"></div>
@@ -221,12 +245,18 @@
   </div>
   <div class="evtag" id="evtag"><i aria-hidden="true">✦</i><span id="evtext"></span><i aria-hidden="true">✦</i></div>
   <div class="tray" id="tray"><span class="hint">中獎的獎品會掉在這裡</span></div>
-  <a class="foot" id="foot" role="button" aria-haspopup="dialog"><span><b id="footlink"></b><span id="footnote"></span></span></a>
+  <a class="foot" id="foot" role="button" aria-haspopup="dialog"><b id="footlink"></b></a>
 </div>
 <div class="ddim" id="ddim"></div>
 <div class="dsheet" id="dsheet" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
   <h3 id="dtitle"></h3>
-  <ol id="dlist"></ol>
+  <table id="dtimes"></table>
+  <div class="tiph" id="dtiph"></div>
+  <div class="tip" id="dtip"></div>
+  <div class="tipw" id="dtipw"></div>
+  <hr>
+  <div id="daccs"></div>
+  <div class="dbtns"><a id="dtel"></a><a id="dline"></a></div>
   <button class="ok" id="dok" type="button"></button>
 </div>
 <div class="endveil" id="endveil" hidden><div class="endcard" id="endcard" role="status"></div></div>
@@ -236,8 +266,9 @@
 /* =====================================================================
    活動檔期的字(下次換檔期只改這一組)
    - period              : 活動時間那一行(狀態列下面的小紙籤)
-   - footLink / footNote : 最底下一排小字(整排可點,點了滑出免責聲明小卡)
-   - terms               : 免責聲明各條;第 1 條畫面上是粗體;一條裡要分行就寫成陣列
+   - footLink            : 最底下一行小字(整行可點,點了滑出小卡)
+   - termsTitle 以下到 termsOk : 小卡由上到下的字 —— 標題、時間表(一列一組 [左, 右])、貼心提醒(標題 / 說明 / 金色粗體那句)、
+     三段可開合的條文(open: true 的那段一打開小卡就是開的)、兩顆客服鈕(tel = 電話號碼,lineId = LINE 官方帳號)、最下面那顆鈕
    - closeAt / closedTag : T1 活動截止:紙籤換成 closedTag,粗體發亮
    - endAt / endedTag / endTitle / endBody / endNote : T2 整頁蓋結束卡(endBody 一段一個陣列,陣列裡一個字串一行)
      兩個時刻一定要寫 +08:00(台灣時間),手機在哪個時區都一樣。怎麼換畫面在程式下面「到點畫面」那段
@@ -255,17 +286,37 @@ const EVENT = {
     ["期待下次再與您一起分享", "更多好運與驚喜！"]
   ],
   endNote: "如有任何疑問，歡迎隨時聯繫好利來客服 ❤️",
-  footLink: "免責聲明 ›",
-  footNote: "活動內容公司保留最終解釋權力",
-  termsTitle: "免責聲明",
-  termsOk: "知道了",
-  terms: [
-    "活動到 12/25 23:59 截止。截止後，沒拉完的次數與已中未給的星幣為您保留到 12/31 23:59；時間一到就清除，不保留、不補發。",
-    "拉霸次數與中獎結果，以系統紀錄為準。",
-    "如遇系統異常、連線中斷或不當操作，本活動得取消該次結果或參加資格。",
-    "本活動得視情況調整、暫停或終止，以最新公告為準。",
-    ["有任何問題請洽好利來客服。", "電話：0965308309", "LINE：@cpm3361b"]
-  ]
+  footLink: "活動注意事項與免責聲明 ›",
+  termsTitle: "活動注意事項與免責聲明",
+  termsTimes: [
+    ["活動期間", "12/3 ~ 12/25 23:59"],
+    ["拉霸及領獎截止", "12/31 23:59"]
+  ],
+  tipTitle: "💛 好利來貼心提醒",
+  tipBody: "還沒拉完、還沒領獎的朋友別擔心！我們將為您保留剩餘的拉霸次數及尚未領取的中獎星幣至 12/31 23:59。記得把握時間，將屬於您的好運通通帶回家！",
+  tipWarn: "逾期未使用的拉霸次數及未領取的星幣，將由系統統一回收，恕無法補發。",
+  termsGroups: [
+    { title: "❶ 活動規則與中獎紀錄", items: [
+      "活動將於 12/25 23:59 結束，屆時將停止累積拉霸次數，剩餘次數仍可於期限內使用。",
+      "拉霸次數、中獎結果及獎勵領取紀錄，均以系統紀錄為準。",
+      "活動相關時間均以台灣時間（GMT+8）為準。"
+    ] },
+    { title: "❷ 系統異常與違規處理", items: [
+      "如遇系統異常、網路中斷或獎勵未正常發放等情形，請聯繫好利來客服，我們將依系統紀錄協助查核及處理。",
+      "如經查證有利用系統漏洞、作弊或其他不正當方式參與活動，好利來得取消其參與資格，並收回相關不當取得之獎勵。"
+    ] },
+    { title: "❸ 免責聲明", open: true, items: [
+      "如因天災、不可抗力或其他非可歸責於好利來之因素，導致活動無法正常進行，好利來將視實際情況協助處理。",
+      "如遇特殊情形，好利來保留於公平合理原則下調整、暫停或終止本活動之權利，相關異動將另行公告。",
+      "公司保留最終 活動內容視情況調整.暫停或終止.解釋權力。",
+      "本活動如有未盡事宜 還請老闆們多多包涵"
+    ] }
+  ],
+  telLabel: "📞 電話客服",
+  tel: "0965308309",
+  lineLabel: "LINE 客服",
+  lineId: "@cpm3361b",
+  termsOk: "我知道了"
 };
 /* =====================================================================
    設定(全部是暫定值)
@@ -664,9 +715,10 @@ function leverTween(keys, dur) {
   };
   lever.anim = requestAnimationFrame(step);
 }
-/* iPhone(LINE 內建瀏覽器)會把整頁往下拖(回彈),CSS 擋不住全部:手指在頁面上移動一律不捲,只放過對話框裡要捲的條款 */
+/* iPhone(LINE 內建瀏覽器)會把整頁往下拖(回彈),CSS 擋不住全部:手指在頁面上移動一律不捲,只放過對話框裡要捲的條款、
+   和「活動注意事項與免責聲明」小卡(卡比螢幕長,要在卡裡上下滑) */
 document.addEventListener("touchmove", e => {
-  if (e.cancelable && !(e.target.closest && e.target.closest(".lm-card"))) e.preventDefault();
+  if (e.cancelable && !(e.target.closest && e.target.closest(".lm-card, .dsheet"))) e.preventDefault();
 }, { passive: false });
 /* iPhone(LINE 內建瀏覽器)連點兩下、兩指捏會放大整頁,頁面設定的「不准縮放」它不理:
    - 連點兩下:第二下的 touchend 擋掉(按鈕、輸入框、對話框、大獎畫面不擋,免得按不到)
@@ -812,24 +864,45 @@ function reset() {
 
 el("reset").addEventListener("click", reset);
 el("show").addEventListener("click", hideJackpot);
-/* ---------------- 活動時間、最底下一排、免責聲明小卡(字在最上面的 EVENT) ----------------
-   小卡開著時整頁蓋一層 #ddim,後面的拉桿、跳過鈕按不到;按「知道了」或點暗處收起 */
+/* ---------------- 活動時間、最底下一行、「活動注意事項與免責聲明」小卡(字在最上面的 EVENT) ----------------
+   小卡開著時整頁蓋一層 #ddim,後面的拉桿、跳過鈕按不到;按「我知道了」或點暗處收起。
+   三段條文點標題開合;每次打開小卡都回到預設(只開 open: true 那段、捲回最上面)。
+   兩顆客服鈕是一般連結(電話 tel:、LINE 官方帳號 line.me),不用程式開視窗 */
 (function () {
   el("evtext").textContent = EVENT.period;
   el("footlink").textContent = EVENT.footLink;
-  el("footnote").textContent = " · " + EVENT.footNote;
   el("dtitle").textContent = EVENT.termsTitle;
-  el("dok").textContent = EVENT.termsOk;
-  EVENT.terms.forEach((t, i) => {
-    const li = document.createElement("li"); if (i === 0) li.className = "hot";
-    [].concat(t).forEach((line, k) => { if (k) li.appendChild(document.createElement("br")); li.appendChild(document.createTextNode(line)); });
-    el("dlist").appendChild(li);
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  EVENT.termsTimes.forEach(row => { const tr = el("dtimes").insertRow(); row.forEach(c => { tr.insertCell().textContent = c; }); });
+  el("dtiph").textContent = EVENT.tipTitle;
+  el("dtip").textContent = EVENT.tipBody;
+  el("dtipw").textContent = EVENT.tipWarn;
+  const accReset = EVENT.termsGroups.map(g => {
+    const acc = mk("div", "acc"), head = mk("button", "acch"), body = mk("div", "accb"), ol = mk("ol"), arrow = mk("i", "", "▼");
+    head.type = "button"; arrow.setAttribute("aria-hidden", "true");
+    head.appendChild(mk("span", "", g.title)); head.appendChild(arrow);
+    g.items.forEach(t => ol.appendChild(mk("li", "", t)));
+    body.appendChild(ol); acc.appendChild(head); acc.appendChild(body); el("daccs").appendChild(acc);
+    const set = open => { acc.classList.toggle("open", open); head.setAttribute("aria-expanded", open ? "true" : "false"); };
+    head.addEventListener("click", () => set(!acc.classList.contains("open")));
+    return () => set(!!g.open);
   });
+  accReset.forEach(f => f());
+  el("dtel").textContent = EVENT.telLabel;
+  el("dtel").href = "tel:" + EVENT.tel;
+  el("dline").textContent = EVENT.lineLabel;
+  el("dline").href = "https://line.me/R/ti/p/" + encodeURIComponent(EVENT.lineId);
+  /* 還有次數時離開頁面,line.js 會跳「要離開嗎」的詢問。按這兩顆客服鈕不問(打電話根本沒離開頁面):
+     這個監聽比 line.js 的先掛上,按鈕後 1 秒內先攔下來;其他時候照舊會問 */
+  let svcAt = -1e9;
+  [el("dtel"), el("dline")].forEach(a => a.addEventListener("click", () => { svcAt = performance.now(); }));
+  addEventListener("beforeunload", e => { if (performance.now() - svcAt < 1000) e.stopImmediatePropagation(); });
+  el("dok").textContent = EVENT.termsOk;
   let termsTimer = 0;
   function setTerms(open) {
     const sh = el("dsheet");
     clearTimeout(termsTimer);
-    if (open) { sh.hidden = false; void sh.offsetWidth; }               /* 先放回頁面,再滑上來 */
+    if (open) { accReset.forEach(f => f()); sh.hidden = false; sh.scrollTop = 0; void sh.offsetWidth; }   /* 先放回頁面(回到預設),再滑上來 */
     else termsTimer = setTimeout(() => { sh.hidden = true; }, 300);     /* 滑下去之後整張拿掉 */
     el("ddim").classList.toggle("open", open); sh.classList.toggle("open", open);
   }
