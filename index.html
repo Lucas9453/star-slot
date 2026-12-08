@@ -268,7 +268,7 @@
    - period              : 活動時間那一行(狀態列下面的小紙籤)
    - footLink            : 最底下一行小字(整行可點,點了滑出小卡)
    - termsTitle 以下到 termsOk : 小卡由上到下的字 —— 標題、時間表(一列一組 [左, 右])、貼心提醒(標題 / 說明 / 金色粗體那句)、
-     三段可開合的條文(open: true 的那段一打開小卡就是開的)、兩顆客服鈕(tel = 電話號碼,lineId = LINE 官方帳號)、最下面那顆鈕
+     三段可開合的條文(open: true 的那段一打開小卡就是開的)、兩顆客服鈕(tel = 電話號碼,lineId = LINE 帳號)、最下面那顆鈕
    - closeAt / closedTag : T1 活動截止:紙籤換成 closedTag,粗體發亮
    - endAt / endedTag / endTitle / endBody / endNote : T2 整頁蓋結束卡(endBody 一段一個陣列,陣列裡一個字串一行)
      兩個時刻一定要寫 +08:00(台灣時間),手機在哪個時區都一樣。怎麼換畫面在程式下面「到點畫面」那段
@@ -867,7 +867,7 @@ el("show").addEventListener("click", hideJackpot);
 /* ---------------- 活動時間、最底下一行、「活動注意事項與免責聲明」小卡(字在最上面的 EVENT) ----------------
    小卡開著時整頁蓋一層 #ddim,後面的拉桿、跳過鈕按不到;按「我知道了」或點暗處收起。
    三段條文點標題開合;每次打開小卡都回到預設(只開 open: true 那段、捲回最上面)。
-   兩顆客服鈕是一般連結(電話 tel:、LINE 官方帳號 line.me),不用程式開視窗 */
+   兩顆客服鈕是一般連結(電話 tel:、LINE 帳號 line.me),不用程式開視窗 */
 (function () {
   el("evtext").textContent = EVENT.period;
   el("footlink").textContent = EVENT.footLink;
