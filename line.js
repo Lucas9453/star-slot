@@ -1,7 +1,7 @@
 /* LINE 正式版模式(index.html?line=1 才載入)。
    - 身分:LIFF 拿 LINE 的 ID token,每次呼叫伺服器都帶著，伺服器自己去 LINE 驗，只認驗回來的人
    - 次數、結果、記帳都在伺服器(/slot/api/*);這裡只負責畫面
-   - 連不到 / 伺服器回維護中 → 一律顯示 MAINT 那句
+   - 請求送不出去(fetch 丟錯,多半是手機網路斷)→ NET 那句;伺服器回維護中 / 回的不是 JSON → MAINT 那句
    */
 (function () {
   "use strict";
@@ -22,6 +22,7 @@
   const SHOPN = A.SHOP.name;
   const CS = SHOPN + "客服";   /* 客服一律寫商號客服，不用通稱 */
   const MAINT = "系統維護中,請稍後再試。您的拉霸次數都保留著,不會減少。如有問題請洽" + CS;
+  const NET = "目前網路連線異常,請稍後再試。如持續發生，歡迎聯繫" + CS + "，我們將協助老闆處理。";
   const st = A.state, el = A.el;
   const acct = { ready: false, bound: false, status: "", role: "", total: 0, used: 0, remaining: 0, coinUnit: 0, sums: null };
   let idToken = "", busy = false, auto = false, sessionSpins = 0, sessionPrize = 0, sessionWins = 0;
@@ -180,7 +181,7 @@
         if (r.status === 401 && j.relogin && i === 0) { liff.logout(); liff.login({ redirectUri: location.href }); return j; }
         return j;
       } catch (e) {
-        if (i === tries - 1) return { ok: false, error: MAINT, _status: 0 };
+        if (i === tries - 1) return { ok: false, error: NET, _status: 0 };   /* 請求沒到伺服器:網路問題,不是維護 */
         await new Promise(res => setTimeout(res, 1200));
       }
     }
